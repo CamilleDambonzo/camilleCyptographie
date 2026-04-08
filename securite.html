@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page Cryptographie</title>
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .typing {
+      font-size: 1.5rem;
+      font-weight: bold;
+      border-right: .15em solid orange;
+      white-space: nowrap;
+      overflow: hidden;
+      width: 0;
+      margin-top: 20px;
+      animation: typing 10s steps(80, end) forwards, blink .75s step-end infinite;
+    }
+    @keyframes typing {
+      from { width: 0 }
+      to { width: 100% }
+    }
+    @keyframes blink {
+      from, to { border-color: transparent }
+      50% { border-color: orange }
+    }
+    footer {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px;
+    }
+    .photo-placeholder {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      margin: 20px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: orange;
+    }
+  </style>
+</head>
+<body>
+  <div class="container text-center">
+    <div class="photo-placeholder">
+    </div>
+    <!-- mon annimation -->
+    <h1 class="typing">
+      BIENVENUE SUR MA PAGE OU JE VOUS AIDE A RESOUDRE LES ALGORITHMES EN CRYPTOGRAPHIE
+    </h1>
+  </div>
+
+  <!-- ici je fais ma presentation etat camille dambonzo -->
+  <footer class="container text-center">
+    <p class="lead">
+      Je suis <strong>Camille DAMBONZO</strong>, étudiant dans la faculté des sciences et technologies, département mathématique, statistique et informatique.
+      à l'université de Kinshasa (UNIKIN)
+    </p>
+
+    <!-- ici c le champ ou l'utilisateur doi saisir son message -->
+    <div class="mt-4">
+      <label for="userMessage" class="form-label">Insérer votre message :</label>
+      <input type="text" id="userMessage" class="form-control w-50 mx-auto" placeholder="Écrivez votre texte ici...">
+
+      <!-- ici c la liste deroulant des algorithme recommander par my cheacher kaningini -->
+      <label for="cryptoSelect" class="form-label mt-3">Choisissez un Algorithme :</label>
+      <select id="cryptoSelect" class="form-select w-50 mx-auto">
+        <option value="">-- Sélectionnez --</option>
+        <option value="cesar">Algorithme de César</option>
+        <option value="autokey">Algorithme Autokey</option>
+        <option value="playfair">Algorithme de Playfair</option>
+        <option value="vigenere">Algorithme de Vigenère</option>
+      </select>
+
+      <button class="btn btn-warning mt-3" onclick="generateResult()">Générer le résultat</button>
+      <div id="result" class="mt-3 fs-5 fw-bold"></div>
+    </div>
+  </footer>
+
+  <!-- c'est mon code boostrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // César
+    function cesarEncrypt(text, shift=3) {
+      return text.toUpperCase().split('').map(char => {
+        if(char.match(/[A-Z]/)) {
+          return String.fromCharCode((char.charCodeAt(0) - 65 + shift) % 26 + 65);
+        }
+        return char;
+      }).join('');
+    }
+
+    // resolution de l'algo de Vigenère
+    function vigenereEncrypt(text, key="CLE") {
+      text = text.toUpperCase();
+      key = key.toUpperCase();
+      let result = "";
+      let j = 0;
+      for(let i=0; i<text.length; i++) {
+        let c = text[i];
+        if(c.match(/[A-Z]/)) {
+          let shift = key[j % key.length].charCodeAt(0) - 65;
+          result += String.fromCharCode((c.charCodeAt(0) - 65 + shift) % 26 + 65);
+          j++;
+        } else {
+          result += c;
+        }
+      }
+      return result;
+    }
+
+    // code por la resolution de l'algorithe de Autokey
+    function autokeyEncrypt(text, key="CLE") {
+      text = text.toUpperCase().replace(/[^A-Z]/g, "");
+      key = key.toUpperCase() + text;
+      let result = "";
+      for(let i=0; i<text.length; i++) {
+        let shift = key[i].charCodeAt(0) - 65;
+        result += String.fromCharCode((text[i].charCodeAt(0) - 65 + shift) % 26 + 65);
+      }
+      return result;
+    }
+
+    // code de la resolution de l'algorithme de Playfair
+    function playfairEncrypt(text, key="CLEF") {
+      text = text.toUpperCase().replace(/J/g, "I").replace(/[^A-Z]/g, "");
+      key = key.toUpperCase().replace(/J/g, "I");
+      let matrix = [];
+      let seen = {};
+      let alphabet = "ABCDEFGHIKLMNOPQRSTUVWXYZ";
+      let fullKey = key + alphabet;
+      for(let c of fullKey) {
+        if(!seen[c]) {
+          matrix.push(c);
+          seen[c] = true;
+        }
+      }
+      function pos(c) {
+        let i = matrix.indexOf(c);
+        return [Math.floor(i/5), i%5];
+      }
+      if(text.length % 2 !== 0) text += "X";
+      let result = "";
+      for(let i=0; i<text.length; i+=2) {
+        let a = text[i], b = text[i+1];
+        let [ra, ca] = pos(a);
+        let [rb, cb] = pos(b);
+        if(ra === rb) {
+          result += matrix[ra*5 + (ca+1)%5];
+          result += matrix[rb*5 + (cb+1)%5];
+        } else if(ca === cb) {
+          result += matrix[((ra+1)%5)*5 + ca];
+          result += matrix[((rb+1)%5)*5 + cb];
+        } else {
+          result += matrix[ra*5 + cb];
+          result += matrix[rb*5 + ca];
+        }
+      }
+      return result;
+    }
+
+    function generateResult() {
+      const choice = document.getElementById('cryptoSelect').value;
+      const message = document.getElementById('userMessage').value;
+      const resultDiv = document.getElementById('result');
+      let result = "";
+
+      if(!message) {
+        resultDiv.textContent = "Veuillez insérer un message.";
+        return;
+      }
+
+      switch(choice) {
+        case "cesar":
+          result = cesarEncrypt(message, 3);
+          break;
+        case "vigenere":
+          result = vigenereEncrypt(message, "CLE");
+          break;
+        case "autokey":
+          result = autokeyEncrypt(message, "CLE");
+          break;
+        case "playfair":
+          result = playfairEncrypt(message, "CLEF");
+          break;
+        default:
+          resultDiv.textContent = "Veuillez choisir un chiffrement.";
+          return;
+      }
+
+      resultDiv.textContent = "Genial CAMILLE DAMBONZO a bien reussir ton messager voila le message crypté: " + result;
+    }
+  </script>
+</body>
+</html>
